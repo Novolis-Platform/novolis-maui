@@ -1,4 +1,5 @@
 using Microsoft.Maui.Graphics;
+using Novolis.IO.Maps;
 using Novolis.Math.Geometry;
 
 namespace Novolis.Maui.Map;
@@ -11,4 +12,7 @@ public sealed record MapMarker(
     double RadiusPixels = 6,
     Color? Ink = null,
     IReadOnlyDictionary<string, string>? Metadata = null,
-    object? Tag = null);
+    object? Tag = null) : IMapOverlay
+{
+    GeoCoordinate? IMapOverlay.SelectionAnchor => Position;
+}

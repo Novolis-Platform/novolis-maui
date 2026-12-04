@@ -1,4 +1,5 @@
 using Microsoft.Maui.Graphics;
+using Novolis.IO.Maps;
 using Novolis.Math.Geometry;
 
 namespace Novolis.Maui.Map;
@@ -9,4 +10,8 @@ public sealed record MapTrackOverlay(
     IReadOnlyList<GeoCoordinate> Points,
     string? Label = null,
     Color? FromInk = null,
-    Color? ToInk = null);
+    Color? ToInk = null) : IMapOverlay
+{
+    GeoCoordinate? IMapOverlay.SelectionAnchor =>
+        Points is { Count: > 0 } points ? points[points.Count / 2] : null;
+}

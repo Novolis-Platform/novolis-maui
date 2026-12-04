@@ -304,6 +304,33 @@ public sealed class MapViewTests
     }
 
     [Test]
+    public async Task MapView_point_drawing_raises_completion_once_with_the_draft_cleared()
+    {
+        var point = new GeoCoordinate(58.14, 7.99);
+        var map = new MapView
+        {
+            InteractionOptions = new MapInteractionOptions { EnableDrawing = true },
+        };
+        var completed = new List<GeoDrawing>();
+        var wasDrawingAtCompletion = true;
+        var pointCountAtCompletion = -1;
+        map.DrawingCompleted += drawing =>
+        {
+            completed.Add(drawing);
+            wasDrawingAtCompletion = map.IsDrawing;
+            pointCountAtCompletion = map.DrawingPoints.Count;
+        };
+
+        await Assert.That(map.BeginDrawing(GeoDrawingKind.Point)).IsTrue();
+        await Assert.That(map.AddDrawingPoint(point)).IsTrue();
+        await Assert.That(map.CompleteDrawing()).IsNull();
+        await Assert.That(completed).Count().IsEqualTo(1);
+        await Assert.That(completed[0].Points[0]).IsEqualTo(point);
+        await Assert.That(wasDrawingAtCompletion).IsFalse();
+        await Assert.That(pointCountAtCompletion).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task MapView_selects_type_qualified_overlays_and_requests_host_erasure()
     {
         var marker = new MapMarker(
@@ -336,6 +363,29 @@ public sealed class MapViewTests
 
         map.Circles = [];
         await Assert.That(map.SelectedOverlay).IsNull();
+        await Assert.That(map.SelectedCoordinate).IsNull();
+    }
+
+    [Test]
+    public async Task MapView_selects_track_midpoint_and_polygon_first_vertex_and_rejects_empty_shapes()
+    {
+        var first = new GeoCoordinate(58.14, 7.99);
+        var middle = new GeoCoordinate(58.15, 8.01);
+        var last = new GeoCoordinate(58.16, 8.03);
+        var map = new MapView
+        {
+            Tracks = [new MapTrackOverlay("route", [first, middle, last]), new("empty", [])],
+            Polygons = [new MapPolygonOverlay("area", [first, middle, last]), new("empty", [])],
+        };
+
+        await Assert.That(map.SelectOverlay(new MapOverlayKey(MapOverlayKind.Track, "route"))).IsTrue();
+        await Assert.That(map.SelectedCoordinate).IsEqualTo(middle);
+        await Assert.That(map.SelectOverlay(new MapOverlayKey(MapOverlayKind.Track, "empty"))).IsFalse();
+        await Assert.That(map.SelectedCoordinate).IsNull();
+
+        await Assert.That(map.SelectOverlay(new MapOverlayKey(MapOverlayKind.Polygon, "area"))).IsTrue();
+        await Assert.That(map.SelectedCoordinate).IsEqualTo(first);
+        await Assert.That(map.SelectOverlay(new MapOverlayKey(MapOverlayKind.Polygon, "empty"))).IsFalse();
         await Assert.That(map.SelectedCoordinate).IsNull();
     }
 

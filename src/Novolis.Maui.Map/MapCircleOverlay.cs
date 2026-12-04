@@ -1,4 +1,5 @@
 using Microsoft.Maui.Graphics;
+using Novolis.IO.Maps;
 using Novolis.Math.Geometry;
 
 namespace Novolis.Maui.Map;
@@ -8,4 +9,7 @@ public sealed record MapCircleOverlay(
     string Id,
     GeoCircle Circle,
     string? Label = null,
-    Color? Ink = null);
+    Color? Ink = null) : IMapOverlay
+{
+    GeoCoordinate? IMapOverlay.SelectionAnchor => Circle.Center;
+}
