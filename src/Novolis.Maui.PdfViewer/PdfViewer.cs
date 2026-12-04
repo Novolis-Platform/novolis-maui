@@ -255,21 +255,21 @@ public sealed class PdfViewer : ContentView
         _compactBar = new Grid
         {
             BackgroundColor = Profile.Surface,
-            Padding = new Thickness(6, 4),
+            Padding = new Thickness(4, 2),
             ColumnSpacing = 4,
-            RowSpacing = 2,
+            RowSpacing = 0,
             IsVisible = false,
+            HeightRequest = PdfViewerLayout.CompactToolbarHeightDip,
             RowDefinitions =
             {
-                new RowDefinition(GridLength.Auto),
-                new RowDefinition(GridLength.Auto),
+                new RowDefinition(GridLength.Star),
             },
             ColumnDefinitions =
             {
                 new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(GridLength.Auto),
-                new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto),
                 new ColumnDefinition(GridLength.Auto),
             },
         };
@@ -796,9 +796,10 @@ public sealed class PdfViewer : ContentView
         _viewerHeader.IsVisible = !compact;
         _openButton.IsVisible = compact;
         _pagesTabButton.IsVisible = !compact;
-        _zoomOutButton.IsVisible = true;
-        _zoomInButton.IsVisible = true;
-        _zoomLabel.IsVisible = true;
+        _outlineTabButton.IsVisible = !compact;
+        _zoomOutButton.IsVisible = !compact;
+        _zoomInButton.IsVisible = !compact;
+        _zoomLabel.IsVisible = !compact;
         _searchBar.IsVisible = !compact;
         _pageEntry.IsVisible = !compact;
         _searchStatus.IsVisible = !compact;
@@ -823,10 +824,15 @@ public sealed class PdfViewer : ContentView
                      _rotateButton,
                  })
         {
-            button.Padding = compact ? new Thickness(8, 6) : new Thickness(12, 8);
-            button.MinimumHeightRequest = compact ? 40 : GraphicalProfileColors.TouchTarget;
+            button.Padding = compact ? new Thickness(8, 4) : new Thickness(12, 8);
+            button.MinimumHeightRequest = compact
+                ? GraphicalProfileColors.TouchTarget
+                : GraphicalProfileColors.TouchTarget;
+            button.HeightRequest = compact ? GraphicalProfileColors.TouchTarget : -1;
+            button.MaximumHeightRequest = compact ? GraphicalProfileColors.TouchTarget : double.PositiveInfinity;
             button.MinimumWidthRequest = compact ? 44 : -1;
             button.FontSize = compact ? 14 : GraphicalProfileColors.NavigationSize;
+            button.VerticalOptions = LayoutOptions.Center;
             if (compact)
             {
                 button.BackgroundColor = Profile.Surface;
@@ -834,6 +840,7 @@ public sealed class PdfViewer : ContentView
             }
         }
         _pageLabel.FontSize = compact ? 13 : GraphicalProfileColors.NavigationSize;
+        _pageLabel.VerticalOptions = LayoutOptions.Center;
         _zoomLabel.FontSize = compact ? 12 : GraphicalProfileColors.NavigationSize;
         _workspace.Padding = compact ? new Thickness(0) : new Thickness(8, 0, 8, 8);
         _workspace.ColumnSpacing = compact ? 0 : 8;
@@ -918,14 +925,10 @@ public sealed class PdfViewer : ContentView
             _toolbar.IsVisible = false;
             _compactBar.IsVisible = true;
             _compactBar.Add(_openButton, 0, 0);
-            _compactBar.Add(_outlineTabButton, 1, 0);
-            _compactBar.Add(_previousButton, 2, 0);
-            _compactBar.Add(_pageLabel, 3, 0);
-            _compactBar.Add(_nextButton, 4, 0);
-            _compactBar.Add(_zoomOutButton, 0, 1);
-            _compactBar.Add(_zoomLabel, 1, 1);
-            _compactBar.Add(_zoomInButton, 2, 1);
-            _compactBar.Add(_fitButton, 4, 1);
+            _compactBar.Add(_previousButton, 1, 0);
+            _compactBar.Add(_pageLabel, 2, 0);
+            _compactBar.Add(_nextButton, 3, 0);
+            _compactBar.Add(_fitButton, 4, 0);
             return;
         }
 
@@ -1114,14 +1117,15 @@ public sealed class PdfViewer : ContentView
         var pad = compact ? 0 : 16;
         var viewerWidth = PdfViewerLayout.WidthDip(Width);
         var viewerHeight = PdfViewerLayout.HeightDip(Height);
-        var allocatedWidth = System.Math.Max(160, viewerWidth - rail - pad);
-        var chrome = compact ? PdfViewerLayout.CompactToolbarHeightDip : 148;
-        var allocatedHeight = System.Math.Max(160, viewerHeight - chrome);
-        var paneWidth = allocatedWidth;
+        var surfaceWidth = _readingSurface.Width;
         var surfaceHeight = _readingSurface.Height;
-        var paneHeight = surfaceHeight > 32 && surfaceHeight <= viewerHeight
+        var paneWidth = surfaceWidth > 32
+            ? PdfViewerLayout.WidthDip(surfaceWidth)
+            : System.Math.Max(160, viewerWidth - rail - pad);
+        var chrome = compact ? PdfViewerLayout.CompactToolbarHeightDip : 148;
+        var paneHeight = surfaceHeight > 32
             ? PdfViewerLayout.HeightDip(surfaceHeight)
-            : allocatedHeight;
+            : System.Math.Max(160, viewerHeight - chrome);
         paneWidth = System.Math.Max(160, paneWidth);
         paneHeight = System.Math.Max(160, paneHeight);
         var fitChanged = ApplyDefaultFit();

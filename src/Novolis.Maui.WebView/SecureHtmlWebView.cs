@@ -78,6 +78,9 @@ public sealed class SecureHtmlWebView : ContentView
             return;
         }
 
+        // Android keeps painting the previous HtmlWebViewSource unless Source is
+        // cleared before the next assignment (second document stays blank).
+        _viewer.Source = null;
         _viewer.Source = new HtmlWebViewSource { Html = html };
     }
 

@@ -302,10 +302,16 @@ public sealed class PdfReadingSurface : ContentView
         var previous = _boxes;
         var previousScroll = _scrollY;
         var page = keepPage ? _pageIndex : 0;
+        // Layout against the live viewport so Place/PageX do not center a
+        // narrower page inside a wider reading well (white gutters on phone).
+        var paneWidth = ViewportWidth;
+        var paneHeight = ViewportHeight;
+        _paneWidth = paneWidth;
+        _paneHeight = paneHeight;
         _boxes = PdfDocumentStack.Layout(
             _media,
-            _paneWidth,
-            _paneHeight,
+            paneWidth,
+            paneHeight,
             _zoom,
             _fit,
             PdfViewerLayout.MaxDisplayDip);
@@ -344,10 +350,14 @@ public sealed class PdfReadingSurface : ContentView
             ? 0
             : PdfDocumentStack.PageAt(before, _scrollY + focusY);
         _zoom = zoom;
+        var paneWidth = ViewportWidth;
+        var paneHeight = ViewportHeight;
+        _paneWidth = paneWidth;
+        _paneHeight = paneHeight;
         var after = PdfDocumentStack.Layout(
             _media,
-            _paneWidth,
-            _paneHeight,
+            paneWidth,
+            paneHeight,
             _zoom,
             _fit,
             PdfViewerLayout.MaxDisplayDip);

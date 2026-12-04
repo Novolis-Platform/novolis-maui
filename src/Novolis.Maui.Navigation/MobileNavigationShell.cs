@@ -100,6 +100,7 @@ public sealed class MobileNavigationShell : ContentView
     void Build()
     {
         _header.Padding = new Thickness(10, 4, 10, 2);
+        _header.HeightRequest = GraphicalProfileColors.TouchTarget + 8;
         _header.ColumnDefinitions =
         [
             new ColumnDefinition(GridLength.Auto),
@@ -114,6 +115,7 @@ public sealed class MobileNavigationShell : ContentView
         _title.FontSize = GraphicalProfileColors.NavigationSize;
         _title.FontAttributes = FontAttributes.None;
         _title.VerticalTextAlignment = TextAlignment.Center;
+        _title.VerticalOptions = LayoutOptions.Center;
         _title.LineBreakMode = LineBreakMode.TailTruncation;
         _title.MaxLines = 1;
 
@@ -325,7 +327,10 @@ public sealed class MobileNavigationShell : ContentView
             FontSize = GraphicalProfileColors.CaptionSize,
             FontAttributes = FontAttributes.None,
             MinimumHeightRequest = GraphicalProfileColors.TouchTarget,
+            HeightRequest = GraphicalProfileColors.TouchTarget,
+            MaximumHeightRequest = GraphicalProfileColors.TouchTarget,
             MinimumWidthRequest = GraphicalProfileColors.IconControl,
+            VerticalOptions = LayoutOptions.Center,
             Padding = new Thickness(8, 4),
             BackgroundColor = Profile.Surface,
             TextColor = Profile.Text,
