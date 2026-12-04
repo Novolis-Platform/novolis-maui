@@ -6,12 +6,13 @@ markers, circles, tracks, and point selection.
 The view consumes `Novolis.IO.Maps.IMapRasterSource`. It decodes PNG bytes
 inside MAUI and does not reference Avalonia or `Microsoft.Maui.Controls.Maps`.
 The surrounding app supplies search fields and other chrome.
+`Novolis.IO.Maps.MapViewport` provides the center and fractional zoom.
 
 ```csharp
 var map = new MapView
 {
     TileSource = source,
-    Viewport = new MapViewport(
+    Viewport = new(
         new GeoCoordinate(58.14623, 7.99517),
         14),
     Markers =
