@@ -5,7 +5,7 @@
   <Import Project="$(MSBuildThisFileDirectory)..\..\novolis-governance\build\Novolis.PackageReadme.props"
           Condition="Exists('$(MSBuildThisFileDirectory)..\..\novolis-governance\build\Novolis.PackageReadme.props')" />
   <PropertyGroup>
-    <!-- net10.0 class libraries: Microsoft.Maui.Controls types only. Do not set UseMaui
+    <!-- net11.0 class libraries: Microsoft.Maui.Controls types only. Do not set UseMaui
          (that pulls maui-tizen and other app workloads; apps like Merglyph own UseMaui). -->
     <IsPackable>true</IsPackable>
   </PropertyGroup>

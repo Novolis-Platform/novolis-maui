@@ -14,7 +14,7 @@ MessagePack DTOs, LocalIpc framing helpers, and `UiAgentClient` for the MAUI UI 
 dotnet add package Novolis.Maui.Agent.Protocol
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (`net10.0`).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (`net11.0`).
 
 ## Endpoint
 

@@ -11,7 +11,7 @@ handoff behavior.
 dotnet add package Novolis.Maui.Updates
 ```
 
-Requires .NET 10, `Microsoft.Maui.Controls`, `Novolis.Registry.Updates`, and
+Requires .NET 11, `Microsoft.Maui.Controls`, `Novolis.Registry.Updates`, and
 `Novolis.Maui.GraphicalProfile`.
 
 ## Quick start

@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) with the MAUI workload
+- [.NET 11 SDK](https://dotnet.microsoft.com/download) with the MAUI workload
 - GitHub Packages for `Novolis.*` (`https://nuget.pkg.github.com/Novolis-Platform/index.json`)
 
 ## Install
