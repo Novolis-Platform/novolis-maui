@@ -9,6 +9,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" />
     <LibraryReference Include="Novolis.Registry.Updates" />
-    <LibraryReference Include="Novolis.Maui.GraphicalProfile" />
+    <ProjectReference Include="..\Novolis.Maui.GraphicalProfile\Novolis.Maui.GraphicalProfile.csproj" />
   </ItemGroup>
 </Project>

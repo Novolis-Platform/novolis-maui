@@ -11,7 +11,6 @@
     <PackageVersion Include="Novolis.Markup.Markdown.Mermaid.Rendering" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Markup.Mermaid" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Markup.Mermaid.Rendering" Version="2027.0.*" />
-    <PackageVersion Include="Novolis.Maui.GraphicalProfile" Version="2027.0.*" />
     <PackageVersion Include="Novolis.IO.Ndjson" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Maui.Ndjson" Version="2027.0.*" />
     <PackageVersion Include="Novolis.Maui.Agent" Version="2027.0.*" />

@@ -9,9 +9,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" />
     <LibraryReference Include="Novolis.Markup.Markdown.Mermaid.Rendering" />
-    <LibraryReference Include="Novolis.Maui.GraphicalProfile" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Novolis.Maui.GraphicalProfile\Novolis.Maui.GraphicalProfile.csproj" />
     <ProjectReference Include="..\Novolis.Maui.WebView\Novolis.Maui.WebView.csproj" />
   </ItemGroup>
 </Project>

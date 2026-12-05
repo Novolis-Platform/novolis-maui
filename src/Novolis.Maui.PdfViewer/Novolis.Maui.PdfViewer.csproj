@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" />
-    <LibraryReference Include="Novolis.Maui.GraphicalProfile" />
+    <ProjectReference Include="..\Novolis.Maui.GraphicalProfile\Novolis.Maui.GraphicalProfile.csproj" />
     <LibraryReference Include="Novolis.Pdf.Abstractions" />
     <LibraryReference Include="Novolis.Pdf.Core" />
     <LibraryReference Include="Novolis.Pdf.Documents" />
