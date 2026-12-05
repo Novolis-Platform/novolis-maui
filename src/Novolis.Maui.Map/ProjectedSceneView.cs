@@ -138,32 +138,25 @@ public sealed class ProjectedSceneView : GraphicsView, IDrawable
     {
         if (Points is not { Count: > 0 } points || !HasValidSize())
             return;
-        if (!double.IsFinite(paddingFraction)
-            || paddingFraction is < 0 or >= 0.5)
-        {
-            throw new ArgumentOutOfRangeException(nameof(paddingFraction));
-        }
-        if (!double.IsFinite(minimumScale) || minimumScale <= 0)
-            throw new ArgumentOutOfRangeException(nameof(minimumScale));
-        if (!double.IsFinite(maximumScale) || maximumScale < minimumScale)
-            throw new ArgumentOutOfRangeException(nameof(maximumScale));
-
-        var minX = points.Min(point => point.X);
-        var maxX = points.Max(point => point.X);
-        var minY = points.Min(point => point.Y);
-        var maxY = points.Max(point => point.Y);
-        var spanX = global::System.Math.Max(maxX - minX, 1e-6);
-        var spanY = global::System.Math.Max(maxY - minY, 1e-6);
-        var usableWidth = Width * (1 - 2 * paddingFraction);
-        var usableHeight = Height * (1 - 2 * paddingFraction);
-        _scale = global::System.Math.Clamp(
-            global::System.Math.Min(usableWidth / spanX, usableHeight / spanY),
+        ProjectedSceneBoundsFitter.ValidateArguments(
+            paddingFraction,
             minimumScale,
             maximumScale);
-        var centerX = (minX + maxX) / 2;
-        var centerY = (minY + maxY) / 2;
-        _offsetX = -centerX * _scale;
-        _offsetY = centerY * _scale;
+        var camera = ProjectedSceneBoundsFitter.ComputeCamera(
+            points,
+            Width,
+            Height,
+            paddingFraction,
+            minimumScale,
+            maximumScale);
+        ApplyCamera(camera.Scale, camera.OffsetX, camera.OffsetY);
+    }
+
+    internal void ApplyCamera(double scale, double offsetX, double offsetY)
+    {
+        _scale = scale;
+        _offsetX = offsetX;
+        _offsetY = offsetY;
         InvalidateScene();
     }
 
@@ -240,46 +233,16 @@ public sealed class ProjectedSceneView : GraphicsView, IDrawable
         if (!HasValidSize() || Points is not { Count: > 0 } points)
             return;
 
-        foreach (var point in points)
-        {
-            var screen = WorldToScreen(point.X, point.Y);
-            var selected = string.Equals(
-                point.Id,
-                SelectedPoint?.Id,
-                StringComparison.Ordinal);
-            var radius = point.RadiusPixels ?? (selected ? 5 : 3);
-            if (screen.X < -radius
-                || screen.X > Width + radius
-                || screen.Y < -radius
-                || screen.Y > Height + radius)
-            {
-                continue;
-            }
-
-            canvas.FillColor = selected ? SelectedPointColor : PointColor;
-            canvas.FillCircle((float)screen.X, (float)screen.Y, (float)radius);
-
-            if (selected)
-            {
-                canvas.StrokeColor = SelectedPointColor;
-                canvas.StrokeSize = 2;
-                canvas.DrawCircle((float)screen.X, (float)screen.Y, (float)(radius + 3));
-            }
-
-            if (ShowLabels && !string.IsNullOrWhiteSpace(point.Label))
-            {
-                canvas.FontColor = LabelColor;
-                canvas.FontSize = 11;
-                canvas.DrawString(
-                    point.Label,
-                    (float)(screen.X + radius + 4),
-                    (float)(screen.Y - 10),
-                    220,
-                    20,
-                    HorizontalAlignment.Left,
-                    VerticalAlignment.Center);
-            }
-        }
+        var context = new ProjectedScenePointRenderer.DrawContext(
+            Width,
+            Height,
+            ShowLabels,
+            PointColor,
+            SelectedPointColor,
+            LabelColor,
+            SelectedPoint,
+            WorldToScreen);
+        ProjectedScenePointRenderer.Draw(canvas, points, context);
     }
 
     void OnPanUpdated(object? sender, PanUpdatedEventArgs args)

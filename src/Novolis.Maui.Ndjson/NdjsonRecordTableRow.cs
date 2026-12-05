@@ -97,64 +97,28 @@ public sealed class NdjsonRecordTableRow : ContentView
         RenderRow(Row, preserveExpanded: false);
     }
 
-    private void RenderRow(NdjsonTableRow? row, bool preserveExpanded)
+    private void RenderRow(NdjsonTableRow? row, bool preserveExpanded) =>
+        NdjsonRecordTableRowLayout.Render(this, row, preserveExpanded);
+
+    internal void ClearGrid()
     {
         _grid.Children.Clear();
         _grid.ColumnDefinitions.Clear();
         _grid.RowDefinitions.Clear();
-        if (row is null)
-        {
-            IsVisible = false;
-            return;
-        }
-
-        IsVisible = true;
-        var columns = row.Columns;
-        _grid.RowDefinitions.Add(new RowDefinition(new GridLength(62)));
-        _grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        AddColumn(NdjsonTableColumn.RecordWidth);
-        AddColumn(NdjsonTableColumn.StatusWidth);
-        AddColumn(NdjsonTableColumn.ActionsWidth);
-        foreach (var column in columns)
-            AddColumn(column.Width);
-
-        var columnIndex = 0;
-        AddCell(CreateLabel($"#{row.Record.Number:N0}", bold: true), columnIndex++);
-        AddCell(CreateLabel(row.Record.Status, bold: true, color: row.Record.IsValid ? Profile.Accent : Profile.Danger), columnIndex++);
-
-        var expand = CreateButton(preserveExpanded ? "Collapse" : "Expand", $"NdjsonExpand{row.Record.Number}");
-        expand.Clicked += OnExpandClicked;
-        var copy = CreateButton("Copy", $"NdjsonCopy{row.Record.Number}");
-        copy.Clicked += OnCopyClicked;
-        var actions = new HorizontalStackLayout
-        {
-            Spacing = 6,
-            Padding = new Thickness(6, 0),
-            VerticalOptions = LayoutOptions.Center,
-            Children = { expand, copy },
-        };
-        AddCell(actions, columnIndex++);
-
-        foreach (var column in columns)
-        {
-            var value = row.ValueFor(column.Name);
-            AddCell(CreateLabel(value, color: value == "—" ? Profile.Muted : Profile.Text), columnIndex++);
-        }
-
-        Grid.SetColumn(_detailsScroller, 0);
-        Grid.SetColumnSpan(_detailsScroller, columnIndex + 1);
-        Grid.SetRow(_detailsScroller, 1);
-        _grid.Add(_detailsScroller);
-        _detailsScroller.IsVisible = preserveExpanded;
-        if (preserveExpanded)
-            _details.Text = row.Record.Details;
-        SemanticProperties.SetDescription(this, $"NDJSON table row {row.Record.Number}");
     }
 
-    private void AddColumn(double width) =>
+    internal void SetTableVisible(bool visible) => IsVisible = visible;
+
+    internal void ConfigureGridRows()
+    {
+        _grid.RowDefinitions.Add(new RowDefinition(new GridLength(62)));
+        _grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+    }
+
+    internal void AddGridColumn(double width) =>
         _grid.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(width)));
 
-    private void AddCell(View content, int column)
+    internal void AddGridCell(View content, int column)
     {
         var cell = new Border
         {
@@ -168,38 +132,21 @@ public sealed class NdjsonRecordTableRow : ContentView
         _grid.Add(cell);
     }
 
-    private static Label CreateLabel(string text, bool bold = false, Color? color = null) =>
-        new()
-        {
-            Text = text,
-            TextColor = color ?? Profile.Text,
-            FontFamily = Profile.MonoFontFamily,
-            FontAttributes = bold ? FontAttributes.Bold : FontAttributes.None,
-            FontSize = 12,
-            MaxLines = 2,
-            LineBreakMode = LineBreakMode.TailTruncation,
-            VerticalTextAlignment = TextAlignment.Center,
-            Margin = new Thickness(10, 8),
-        };
+    internal void AttachDetailsPane(int columnCount, NdjsonTableRow row, bool preserveExpanded)
+    {
+        Grid.SetColumn(_detailsScroller, 0);
+        Grid.SetColumnSpan(_detailsScroller, columnCount + 1);
+        Grid.SetRow(_detailsScroller, 1);
+        _grid.Add(_detailsScroller);
+        _detailsScroller.IsVisible = preserveExpanded;
+        if (preserveExpanded)
+            _details.Text = row.Record.Details;
+    }
 
-    private static Button CreateButton(string text, string automationId) =>
-        new()
-        {
-            Text = text,
-            AutomationId = automationId,
-            FontFamily = Profile.FontFamily,
-            FontAttributes = FontAttributes.Bold,
-            FontSize = 11,
-            MinimumHeightRequest = GraphicalProfileColors.TouchTarget,
-            Padding = new Thickness(9, 5),
-            CornerRadius = (int)GraphicalProfileColors.ControlRadius,
-            BorderWidth = GraphicalProfileColors.Stroke,
-            BorderColor = Profile.Border,
-            BackgroundColor = Profile.ActionSoft,
-            TextColor = Profile.Text,
-        };
+    internal void SetRowSemantics(long recordNumber) =>
+        SemanticProperties.SetDescription(this, $"NDJSON table row {recordNumber}");
 
-    private void OnExpandClicked(object? sender, EventArgs args)
+    internal void OnExpandClicked(object? sender, EventArgs args)
     {
         if (Row is not { } row)
             return;
@@ -210,7 +157,7 @@ public sealed class NdjsonRecordTableRow : ContentView
             button.Text = _expanded ? "Collapse" : "Expand";
     }
 
-    private async void OnCopyClicked(object? sender, EventArgs args)
+    internal async void OnCopyClicked(object? sender, EventArgs args)
     {
         if (Row is not { } row)
             return;

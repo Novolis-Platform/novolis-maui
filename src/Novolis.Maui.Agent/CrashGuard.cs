@@ -3,7 +3,6 @@ namespace Novolis.Maui.Agent;
 /// <summary>Writes unhandled faults under LocalAppData without opening an editor window.</summary>
 public static class CrashGuard
 {
-    private static string _appName = "Novolis.Maui";
     private static bool _installed;
 
     /// <summary>Directory for crash logs.</summary>
@@ -11,27 +10,17 @@ public static class CrashGuard
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Novolis",
-            Sanitize(_appName),
+            Sanitize(CrashGuardAppName.Value),
             "crashes");
 
     /// <summary>Installs process-level handlers once.</summary>
     public static void Install(string appName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(appName);
-        _appName = appName.Trim();
         if (_installed)
             return;
+        CrashGuardAppName.Initialize(appName);
         _installed = true;
-        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-        {
-            if (args.ExceptionObject is Exception exception)
-                ReportSilent(exception, "AppDomain.UnhandledException");
-        };
-        TaskScheduler.UnobservedTaskException += (_, args) =>
-        {
-            ReportSilent(args.Exception, "TaskScheduler.UnobservedTaskException");
-            args.SetObserved();
-        };
+        CrashGuardHandlerRegistry.Register();
     }
 
     /// <summary>Writes a fault without interrupting the UI host.</summary>

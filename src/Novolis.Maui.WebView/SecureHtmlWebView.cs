@@ -84,36 +84,19 @@ public sealed class SecureHtmlWebView : ContentView
         _viewer.Source = new HtmlWebViewSource { Html = html };
     }
 
-    private async void OnNavigating(object? sender, WebNavigatingEventArgs args)
+    private async void OnNavigating(object? sender, WebNavigatingEventArgs args) =>
+        await SecureHtmlWebViewNavigationHandler.HandleAsync(this, args, _documentFileUri);
+
+    internal void RaiseHostNavigation(Uri uri) =>
+        HostNavigationRequested?.Invoke(this, uri);
+
+    internal bool TryRaiseExternalNavigation(Uri uri)
     {
-        if (HtmlTempDocument.IsSameDocument(args.Url, _documentFileUri))
-            return;
-
-        var decision = WebViewNavigationPolicy.Decide(args.Url);
-        if (decision is WebViewNavigationDecision.Allow)
-            return;
-
-        args.Cancel = true;
-        if (decision is WebViewNavigationDecision.HandleInternally)
-        {
-            if (Uri.TryCreate(args.Url, UriKind.Absolute, out var hostUri))
-                HostNavigationRequested?.Invoke(this, hostUri);
-            return;
-        }
-
-        if (decision is not WebViewNavigationDecision.OpenExternally)
-            return;
-
-        if (!Uri.TryCreate(args.Url, UriKind.Absolute, out var uri))
-            return;
-
         var handler = ExternalNavigationRequested;
-        if (handler is not null)
-        {
-            handler.Invoke(this, uri);
-            return;
-        }
+        if (handler is null)
+            return false;
 
-        await Launcher.Default.OpenAsync(uri).ConfigureAwait(false);
+        handler.Invoke(this, uri);
+        return true;
     }
 }
